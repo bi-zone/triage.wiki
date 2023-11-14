@@ -1,6 +1,9 @@
 # Добро пожаловать в Wiki BI.ZONE Triage
 Здесь размещается актуальная документация по бесплатному решению BI.ZONE Triage и сценарии его использования.
 
+Релизы:
+- [BI.ZONE Triage v1.7.0.1-beta](https://github.com/bi-zone/triage/releases/tag/Latest)
+
 Работа с BI.ZONE Triage:
 - [Инструкция по использованию](https://github.com/bi-zone/triage/wiki/Инструкция-по-использованию)
 - [Описание структуры событий](https://github.com/bi-zone/triage/wiki/Описание-структуры-событий)
