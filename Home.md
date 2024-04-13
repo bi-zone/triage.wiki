@@ -8,6 +8,7 @@
 - [Инструкция по использованию](https://github.com/bi-zone/triage/wiki/Инструкция-по-использованию)
 - [Описание структуры событий](https://github.com/bi-zone/triage/wiki/Описание-структуры-событий)
 - [Примеры событий на GitHub](https://github.com/bi-zone/triage/tree/main/event-examples)
+- [Примеры использования данных, собираемых BI.ZONE Triage, для проведения оценки на компрометацию](https://github.com/bi-zone/triage/blob/main/usage-examples/Linux_Compromise_Assessment_Practice.pdf)
 
 Ссылки:
 - [Репозиторий GitHub](https://github.com/bi-zone/triage)
