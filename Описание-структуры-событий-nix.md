@@ -1,44 +1,44 @@
 # Profiles, типы и примеры событий
 Описание | Profile | Event Type | JSON файл с примером
 -- | -- | -- | -- 
-Инвентаризация общего состояния системы | hostinfo | [HostInfo](#hostinfo) | [EndpointState.json](https://github.com/bi-zone/triage/tree/main/event-examples/hostinfo/EndpointState.json)
-Инвентаризация процессов | processes | [ProcessInfo](#ProcessInfo) | [ProcessFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/processes/ProcessFound.json)
-Инвентаризация автозагрузки | autoruns | [AsepInfo](#asepinfo) | [AutorunBashEntryFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/autoruns/AutorunBashEntryFound.json)<br/> [AutorunCronEntryFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/autoruns/AutorunCronEntryFound.json)<br/> [AutorunKernelModuleFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/autoruns/AutorunKernelModuleFound.json)<br/> [AutorunSystemdTimerFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/autoruns/AutorunSystemdTimerFound.json)<br/> [AutorunSystemdServiceFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/autoruns/AutorunSystemdServiceFound.json)
-Инвентаризация сетевых подключений | netconn | [NetworkConnectionInfo](#NetworkConnectionInfo) | [NetworkConnectionFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/netconn/NetworkConnectionFound.json)
-| | | [NetworkPortOpenInfo](#NetworkPortOpenInfo) | [NetworkOpenPortFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/netconn/NetworkOpenPortFound.json)
-Инвентаризация пользовательских сессий | sessions | [LogonInfo](#LogonInfo) | [UserLogonFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/sessions/UserLogonFound.json)
+Инвентаризация общего состояния системы | hostinfo | [HostInfo](#hostinfo) | [EndpointState.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/hostinfo/EndpointState.json)
+Инвентаризация процессов | processes | [ProcessInfo](#ProcessInfo) | [ProcessFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/processes/ProcessFound.json)
+Инвентаризация автозагрузки | autoruns | [AsepInfo](#asepinfo) | [AutorunBashEntryFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/autoruns/AutorunBashEntryFound.json)<br/> [AutorunCronEntryFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/autoruns/AutorunCronEntryFound.json)<br/> [AutorunKernelModuleFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/autoruns/AutorunKernelModuleFound.json)<br/> [AutorunSystemdTimerFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/autoruns/AutorunSystemdTimerFound.json)<br/> [AutorunSystemdServiceFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/autoruns/AutorunSystemdServiceFound.json)
+Инвентаризация сетевых подключений | netconn | [NetworkConnectionInfo](#NetworkConnectionInfo) | [NetworkConnectionFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/netconn/NetworkConnectionFound.json)
+| | | [NetworkPortOpenInfo](#NetworkPortOpenInfo) | [NetworkOpenPortFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/netconn/NetworkOpenPortFound.json)
+Инвентаризация пользовательских сессий | sessions | [LogonInfo](#LogonInfo) | [UserLogonFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/sessions/UserLogonFound.json)
 Инвентаризация сетевой конфигурации системы | networks | [NetworkHostsFileInfo](#NetworkHostsFileInfo) | - 
 | | | [NetworkDNSInfo](#NetworkDNSInfo) | - 
 | | | [FWRuleInfo](#FWRuleInfo) | -
 | | | [NetworkARPInfo](#NetworkARPInfo) | - 
 | | | [NetworkRouteInfo](#NetworkRouteInfo) | - 
-| | | [NetworkInterfaceInfo](#NetworkInterfaceInfo) | [NetworkInterfaceFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/networks/NetworkInterfaceFound.json)
-| | | [FileLineInfo](#FileLineInfo) | [LineInFileFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/networks/LineInFileFound.json)
-| | | [CommandOutput](#CommandOutput) | [CommandOutput.json](https://github.com/bi-zone/triage/tree/main/event-examples/networks/CommandOutput.json)
+| | | [NetworkInterfaceInfo](#NetworkInterfaceInfo) | [NetworkInterfaceFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/networks/NetworkInterfaceFound.json)
+| | | [FileLineInfo](#FileLineInfo) | [LineInFileFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/networks/LineInFileFound.json)
+| | | [CommandOutput](#CommandOutput) | [CommandOutput.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/networks/CommandOutput.json)
 Инвентаризация смонтированных носителей | mounts | [FileLineInfo](#FileLineInfo) | - 
-| | | [MountInfo](#MountInfo) | [MountedFsFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/mounts/MountedFsFound.json)
+| | | [MountInfo](#MountInfo) | [MountedFsFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/mounts/MountedFsFound.json)
 Инвентаризация пользователей и групп | users | [LogonOutgoingHistory](#LogonOutgoingHistory) | -
 | | | [GroupInfo](#GroupInfo) | - 
-| | | [UserInfo](#UserInfo) | [UserFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/users/UserFound.json)
-| | | [SSHKeyInfo](#SSHKeyInfo) | [SSHAuthorizedKeyFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/users/SSHAuthorizedKeyFound.json)
-| | | [SudoersInfo](#SudoersInfo) | [SudoersEntryFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/users/SudoersEntryFound.json)
-| | | [FileLineInfo](#FileLineInfo) | [LineInFileFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/users/LineInFileFound.json)
-Инвентаризация контейнеров | containers | [CommandOutput](#CommandOutput) | [CommandOutput.json](https://github.com/bi-zone/triage/tree/main/event-examples/containers/CommandOutput.json)
+| | | [UserInfo](#UserInfo) | [UserFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/users/UserFound.json)
+| | | [SSHKeyInfo](#SSHKeyInfo) | [SSHAuthorizedKeyFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/users/SSHAuthorizedKeyFound.json)
+| | | [SudoersInfo](#SudoersInfo) | [SudoersEntryFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/users/SudoersEntryFound.json)
+| | | [FileLineInfo](#FileLineInfo) | [LineInFileFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/users/LineInFileFound.json)
+Инвентаризация контейнеров | containers | [CommandOutput](#CommandOutput) | [CommandOutput.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/containers/CommandOutput.json)
 | | | [K8SPodInfo](#K8SPodInfo) | -
 | | | [ContainerRuntimeInfo](#ContainerRuntimeInfo) | -
 | | | [ContainerImageInfo](#ContainerImageInfo) | -
 | | | [ContainerInfo](#ContainerInfo) | - 
-Инвентаризация истории входов | logonhist | [LogonHistorySuccess](#LogonHistorySuccess) | [UserLogonHistoryFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/logonhist/UserLogonHistoryFound.json)
-| | | [LogonHistoryFailure](#LogonHistoryFailure) | [UserLogonFailHistoryFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/logonhist/UserLogonFailHistoryFound.json)
-Инвентаризация истории команд | commandhist | [ConsoleCommandInfo](#ConsoleCommandInfo) | [CommandHistoryFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/cmdhist/CommandHistoryFound.json)
+Инвентаризация истории входов | logonhist | [LogonHistorySuccess](#LogonHistorySuccess) | [UserLogonHistoryFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/logonhist/UserLogonHistoryFound.json)
+| | | [LogonHistoryFailure](#LogonHistoryFailure) | [UserLogonFailHistoryFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/logonhist/UserLogonFailHistoryFound.json)
+Инвентаризация истории команд | commandhist | [ConsoleCommandInfo](#ConsoleCommandInfo) | [CommandHistoryFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/cmdhist/CommandHistoryFound.json)
 Инвентаризация программного обеспечения | packages | [AppRepoInfo](#AppRepoInfo) | -
 | | | [FileCorruptInfo](#FileCorruptInfo) | -
-| | | [CommandOutput](#CommandOutput) | [CommandOutput.json](https://github.com/bi-zone/triage/tree/main/event-examples/packages/CommandOutput.json)
-| | | [AppInfo](#AppInfo) | [PackageFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/packages/PackageFound.json)
-| | | [FileLineInfo](#FileLineInfo) | [LineInFileFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/packages/LineInFileFound.json)
-Инвентаризация каталогов файловой системы | keydirsinfo | [FileInfo](#FileInfo) | [FileFound.json](https://github.com/bi-zone/triage/tree/main/event-examples/keydirsinfo/FileFound.json)
+| | | [CommandOutput](#CommandOutput) | [CommandOutput.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/packages/CommandOutput.json)
+| | | [AppInfo](#AppInfo) | [PackageFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/packages/PackageFound.json)
+| | | [FileLineInfo](#FileLineInfo) | [LineInFileFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/packages/LineInFileFound.json)
+Инвентаризация каталогов файловой системы | keydirsinfo | [FileInfo](#FileInfo) | [FileFound.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/keydirsinfo/FileFound.json)
 Инвентаризация общих каталогов (SMB, NFS) | shares | [ShareInfo](#ShareInfo) | -
-Инвентаризация открытых файлов | openfiles | [FileOpenInfo](#FileOpenInfo) | [CommandOutput.json](https://github.com/bi-zone/triage/tree/main/event-examples/openfiles/CommandOutput.json)
+Инвентаризация открытых файлов | openfiles | [FileOpenInfo](#FileOpenInfo) | [CommandOutput.json](https://github.com/bi-zone/triage/tree/main/nix/event-examples/openfiles/CommandOutput.json)
 
 > При сохранении результатов работы BI.ZONE Triage выводится ряд служебных полей, не описанных в модели данных: Action, EventGUID, EventID, EventRuleName, EventRulesVersion, EventTime, ServiceVersion, SystemAgentID, SystemHostname, SystemOSName, SystemOSType.
 

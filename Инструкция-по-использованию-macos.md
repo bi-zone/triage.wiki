@@ -1,4 +1,4 @@
-# BI.ZONE Triage
+# Инструкция по использованию BI.ZONE Triage (macOS)
 [Репозиторий](https://github.com/bi-zone) содержит BI.ZONE Triage — бесплатный инструмент для сбора данных, необходимых для проведения расследования инцидентов, оценки компрометации и проактивного поиска угроз. Инструмент создан на базе решения [BI.ZONE EDR](https://bi.zone/catalog/products/edr/).
 
 # Содержание
@@ -13,8 +13,6 @@
   - [Использование Wildcard](#использование-wildcard)
 - [Сканирование сканером YARA](#использование-сканера-yara)
   - [Сканирование директорий и файлов сканером YARA](#сканирование-директорий-и-файлов-сканером-yara)
-  - [Сканирование важных областей операционной системы сканером YARA](#сканирование-важных-областей-операционной-системы-сканером-yara)
-  - [Сканирование процессов сканером YARA](#сканирование-процессов-сканером-yara)
   - [Совместное использование сканера YARA со сбором данных по Profiles](#совместное-использование-сканера-yara-со-сбором-данных-по-profiles)
 - [Ограничения BI.ZONE Triage](#ограничения-bizone-triage)
   - [Ограничения при файловой инвентаризации](#ограничения-при-файловой-инвентаризации)
@@ -36,11 +34,24 @@
 - сканирование инструментом YARA файлов (каталогов с файлами) и активных процессов. Подробнее в разделе [Использование сканера YARA](#использование-сканера-yara).
 
 # Использование BI.ZONE Triage
-Запуск BI.ZONE Triage возможен только с привилегиями root.
+Запуск BI.ZONE Triage возможен только с привилегиями root. 
+
+## Какие проблемы могут возникнуть при запуске BI.ZONE Triage (macOS)?
+
+1. Не пройдена проверка подписи XProtect, файл помечен атрибутом com.apple.quarantine;
+
+Этот атрибут ставится macOS на файлы, загруженные из интернета, и может блокировать их запуск. 
+Чтобы удалить этот атрибут, используйте следующую команду:
+```sudo xattr -d com.apple.quarantine /path/to/your/file.mac```
+
+2. Недостаточно прав на выполнение.
+
+Добавьте недостающие права с помощью следующей команды: 
+```chmod +x /path/to/your/file.mac```
 
 ## Аргументы командной строки
 ```
-Usage: bz_triage_nix { -h | --help | --version | -p=list | <Triage options> \ 
+Usage: bz_triage { -h | --help | --version | -p=list | <Triage options> \
   [ <output directory> | <destination address> ] [<archivation>] [<Additional options>] }
 
 You need to run this program with root privileges
@@ -54,7 +65,6 @@ Triage options:
                                  Specify 'list' to print the available values and exit
                                  To exclude a profile, use the '-' prefix (see examples)
   -c=CONFIG, --config          Set the path to a custom configuration file to CONFIG
-  --enrich-packagedata         Enrich some profiles (processes, autoruns, keydirsinfo) with packages info
   --customdir=DIR              Specify DIR as the path for the directory chosen for inventory (file wildcards)
   --customdirdepth=DIRDEPTH    Set the depth for recursive directory inventory to DIRDEPTH
 
@@ -63,9 +73,6 @@ Triage options:
                                Set the path to the yara rules feed to YARAFILE
     --yaradir=YARADIR          Set the directory to scan by yara to YARADIR
     --yaradirdepth=YARADEPTH   Set the depth for recursive directory scan by yara to YARADEPTH
-    --yarapid=YARAPID          Set the PIDs to scan by yara to YARAPID (comma-separated list)
-                                 Use the 'all' value to scan all active processes
-    --yarapname=YARAPNAME      Set the processes name to scan by yara to YARAPNAME (comma-separated list)
 
 
 Output options:
@@ -90,7 +97,17 @@ Output options:
 Additional options:
   -t=DIR, --tempdir            Set the path to the directory for temporary files to DIR
   --limit-time=SEC             Set the time limit (in seconds) to SEC
-  --limit-cpu=CPUPCNT          Set the CPU limit (in percent) to CPUPCNT
+
+
+Examples:
+          sudo ./bz_triage -p hostinfo
+                     Collects the host information
+          sudo ./bz_triage --profiles=network,processes
+                     Collects the information about the network and running processes
+          sudo ./bz_triage --profiles=all,-network,-processes
+                     Collects the information for all profiles except for 'network' and 'processes'
+          sudo ./bz_triage --yararules=./rules.yar --yaradir=./yaratest/
+                     Scans the subdirectories of the './yaratest' directory by YARA using the rules.yar YARA rules file
 ```
 ## Profiles и Presets
 Для сбора данных в решении предусмотрено использование Profiles и Presets (ключ командной строки ```-p``` или ```--profiles```).
@@ -99,77 +116,73 @@ Additional options:
 
 ### Наборы данных Profiles
 Доступны следующие наборы данных Profiles:
-- ```hostinfo```: данные о хосте (в частности, имя хоста, информация об ОС, информация о ЦП);
-- ```networks```: информация об IP-адресах системы, записях ARP, маршрутах, правилах iptables, записях в файлах hosts и resolv;
+- ```hostinfo```: данные о хосте (в частности, имя хоста, информация об операционной системе, информация о процессоре и т.д.);
+- ```networks```: информация об IP-адресах и интерфейсах системы, записях ARP, маршрутах, записях в файлах hosts и resolv, а также информация о WiFi сетях;
 - ```netconn```: активные сетевые подключения, открытые на прослушивание порты;
 - ```processes```: инвентаризация запущенных процессов;
 - ```sessions```: активные пользовательские сессии;
 - ```users```: пользователи, группы, SSH-ключи, правила sudoers, информация из файлов known_hosts;
-- ```autoruns```: данные автозагрузки cron, at, systemd-сервисы, systemd-таймеры, модули ядра, библиотеки из LD_PRELOAD, shell-скрипты (.bashrc, .bash_profile, etc.);
-- ```logonhist```: история попыток входа в систему (wtmp, btmp);
+- ```autoruns```: данные автозагрузки cron, at, LaunchAgent, LaunchDaemon, библиотеки из LD_PRELOAD/DYLD_*;
+- ```logonhist```: история попыток входа в систему;
 - ```cmdhist```: история вводимых команд (.bash_history и т.п.);
 - ```openfiles```: информация об открытых файлах;
 - ```shares```: информация об общих ресурсах SMB/NFS;
-- ```mounts```: информация о примонтированных носителях и файловых системах;
 - ```containers```: Docker-контейнеры (Running, Stopped);
-- ```packages```: информация о репозиториях системы, установленных пакетах (системные, python, ruby), информация о поврежденных или модифицированных файлах пакетов;
-- ```webdirinfo```: инвентаризация файлов в web каталогах операционной системы;
+- ```packages```: информация о репозиториях системы, установленных пакетах (системные, python, ruby, homebrew, и т.д.), информация об установленном ПО, информация о скрытых файлах, инфромация об установленных kext;
 - ```homedirinfo```: инвентаризация файлов в home каталогах пользователей системы;
-- ```keydirsinfo```: инвентаризация файлов в ключевых директориях системы с обогащением атрибутами файловой системы. Проводится инвентаризация следующих типов директорий и файлов:
+- ```keydirsinfo```: инвентаризация файлов в ключевых директориях системы с обогащением атрибутами файловой системы;
+- ```security```: инвентаризация настроек встроенных механизмов безопасности (SIP, FileVault, GateKeeper, XProtect);
+- ```devices```: информация о подключенных устройствах (usb, bluetooth);
+- ```downloads```: инвентаризация файлов на рабочем столе пользователя и папки загрузок;
+- ```settings```: инвентаризация системных настроек (airdrop, настройка удаленного доступа, проверка подключения устройства к домену);
+- ```fileperm```: инвентаризация файловой системы (папки загрузок, файлов из корзины) и инвентаризация установленных SUID/SGID прав на файлы;
+- ```quarantine```: инвентаризация карантинных файлов (по результатам проверки XProtect);
+- ```vpn```: инвентаризация профилей vpn;
+- ```browser```: расширенная информация о браузерах Safari, Chrome, Firefox (список установленных расширений).
+
+ Проводится инвентаризация следующих типов директорий и файлов:
   - директории для временных файлов;
   - директории для бинарных файлов: bin, sbin; user bin, sbin; user local bin, sbin; system bin, sbin;
-  - журналы;
+  - журналы (/var/log/*);
   - загрузки;
-  - директория dev и вложенные в нее скрытые директории;
-  - директория run и вложенные в нее скрытые директории;
-  - директория proc и вложенные в нее скрытые директории;
-  - директория etc и вложенные в нее до 2-го уровня;
-  - директория lib, пользовательские директории lib* и вложенные в них до 2-го уровня;
+  - директория dev и вложенные в нее до 3-го уровня;
+  - директория run и вложенные в нее до 3-го уровня;
+  - директория etc и вложенные в нее до 3-го уровня;
+  - директория загрузок (/Downloads) и вложенные в нее до 3-го уровня;
+  - файлы из корзины (./Trash) и вложенные до 3-го уровня;  
+  - директория lib, пользовательские директории lib* и вложенные в них до 3-го уровня;
   - конфигурационные файлы user ssh (rhosts, shosts, forward, netrc);
-  - файлы .sudo_as_admin_successful в домашних директориях;
-  - home user systemd;
+  - файлы истории (.bash_history, .zsh_history, etc)
   - known hosts;
   - user shell history;
   - user shell rcs;
   - user cloud services;
-  - post-explotations MSF history;
-  - audit;
-  - файлы конфигурации grub, ftps;
-  - модули nginx;
-  - kubernetes kubelet;
-  - файлы конфигурации, репозиториев и модулей apt, yum, dnf, pacman, yay, zypper.
+  - post-explotations MSF history.
 
 #### Примеры использования Profiles
 
 ##### Сбор информации о пользователях, активных сессиях и истории входов
 Сбор информации о пользователях, активных сессиях и истории входов производится с помощью следующей команды.
 ```bash
-sudo ./bz_triage_nix -p=users,sessions,logonhist
+sudo ./bz_triage -p=users,sessions,logonhist
 ```
 Результаты группируются по Profiles и сохраняются в виде трёх файлов JSON в директорию, из которой производится запуск утилиты.
 
 ##### Инвентаризация файлов в ключевых директориях системы
 Инвентаризация файлов в ключевых директориях системы производится с помощью следующей команды:
 ```bash
-sudo ./bz_triage_nix -p=keydirsinfo
+sudo ./bz_triage -p=keydirsinfo
 ```
 Результаты сохраняются в виде файла JSON в директорию, из которой производится запуск утилиты.
 
-#### Обогащение Profiles данными по установленным пакетам
-Некоторые Profiles при сборе данных могут обогащаться метаданными установленных пакетов по информации из менеджера пакетов. К таким Profiles относятся: ```processes```, ```autoruns```, ```keydirsinfo```.
-Для обогащения использутеся ключ ```--enrich-packagedata```:
-```bash
-sudo ./bz_triage_nix -p=processes,keydirsinfo --enrich-packagedata
-```
-> При включенном обогащении проводится инвентаризация пакетов для каждого Profile, за счет чего увеличивается время сбора данных.
 
 ### Наборы данных Presets
 Профили (Profiles) объединяются в группы (Presets) следующим образом:
 - ```all```: Preset для сбора всех доступных в решении Profiles;
-- ```investigation```: Preset, необходимый для проведения криминалистического анализа, включающий в себя следующий набор Profiles: ```hostinfo```, ```processes```, ```netconn```, ```sessions```, ```autoruns```, ```networks```, ```users```, ```logonhist```, ```cmdhist```, ```packages```,```webdirinfo```;
-- ```iocsfs```: Preset для сбора данных, полезных для проверки на файловые индикаторы компрометации. Включает в себя следующие Profiles: ```processes```, ```autoruns```, ```keydirsinfo```,```webdirinfo```;
-- ```iocsfull```: Preset для сбора данных системы, полезных для проверки на все индикаторы компрометации. Включает в себя следующие Profiles: ```processes```, ```netconn```, ```autoruns```, ```users```, ```keydirsinfo```,```webdirinfo```.
-- ```yarascan```: Preset для сканирования  важных областей сканером YARA. Используется только совместно с ключом ```--yararules``` (см. [cканирование важных областей операционной системы сканером YARA](#сканирование-важных-областей-операционной-системы-сканером-yara)). Включает в себя сканирование данных по следующим Profiles: ```processes```, ```openfiles```, ```autoruns```, ```keydirsinfo```,```webdirinfo```.
+- ```investigation```: Preset, необходимый для проведения криминалистического анализа, включающий в себя следующий набор Profiles: ```hostinfo```, ```processes```, ```netconn```, ```sessions```, ```autoruns```, ```networks```, ```users```, ```logonhist```, ```cmdhist```, ```packages```,```downloads```;
+- ```iocsfs```: Preset для сбора данных, полезных для проверки на файловые индикаторы компрометации. Включает в себя следующие Profiles: ```processes```, ```autoruns```, ```keydirsinfo```,```downloads```;
+- ```iocsfull```: Preset для сбора данных системы, полезных для проверки на все индикаторы компрометации. Включает в себя следующие Profiles: ```processes```, ```netconn```, ```autoruns```, ```users```, ```keydirsinfo```,```downloads```.
+
 
 Presets и Profiles при запуске указываются через запятую, например: ```-p=logonhist,cmdhist``` или ```-p=investigation,containers```. Для того, чтобы при запуске Preset исключить из него определенные Profiles, каждый исключаемый Profile указывается с префиксом '-'. Например, для сбора данных по всем Profiles, кроме ```autoruns```, используйте ключ со следующим значением: ```-p=full,-autoruns```.
 
@@ -177,20 +190,20 @@ Presets и Profiles при запуске указываются через за
 ##### Сбор данных по всем доступным Profiles
 Сбор данных по всем доступным Profiles осуществляется с использованием следующей команды:
 ```bash
-sudo ./bz_triage_nix -p=all
+sudo ./bz_triage -p=all
 ```
 ##### Сбор данных по всем доступным Profiles, кроме одного
 Сбор данных по всем доступным Profiles за исключением ```packages``` осуществляется с использованием следующей команды:
 ```bash
-sudo ./bz_triage_nix -p=all,-packages
+sudo ./bz_triage -p=all,-packages
 ```
 
 ## Инвентаризация файлов в указанной директории
 Инвентаризация файлов в указанной директории производится с помощью следующей команды:
 ```bash
-sudo ./bz_triage_nix --customdir=/usr/*
+sudo ./bz_triage --customdir=~/.ssh/**
 ```
-> **Внимание!** При указании области для инвентаризации необходимо использовать wildcard. При передаче в ключе --dustomdir пути к директории без wildcard, инвенатризация файлов в ней выполнена не будет.
+> **Внимание!** При указании области для инвентаризации необходимо использовать wildcard. При передаче в ключе --customdir пути к директории без wildcard, инвентаризация файлов в ней выполнена не будет.
 
 ### Использование Wildcard
 Допустимые символы при использовании wildcard:
@@ -209,31 +222,31 @@ sudo ./bz_triage_nix --customdir=/usr/*
 Несуществующие пути, указанные в файле, будут проигнорированы.
 
 ### Примеры использования
-Инвентаризация файлов в директории **/home/testuser** без рекурсии:
+Инвентаризация файлов в директории **/Users/testuser** без рекурсии:
 ```bash
-sudo ./bz_triage_nix --customdir=/home/testuser*
+sudo ./bz_triage --customdir=/Users/testuser*
 ```
-Инвентаризация файлов в директории **/home/testuser** с глубиной рекурсией 3:
+Инвентаризация файлов в директории **/Users/testuser** с глубиной рекурсией 3:
 ```bash
-sudo ./bz_triage_nix --customdir=/home/testuser**
+sudo ./bz_triage --customdir=/Users/testuser**
 ```
 Инвентаризация всех файлов с расширением **.html** в домашних каталогах с глубиной рекурсии 5:
 ```bash
-sudo ./bz_triage_nix --customdir=/home/**/*.html --customdirdepth=5
+sudo ./bz_triage --customdir=/Users/**/*.html --customdirdepth=5
 ```
 Инвентаризация списка директорий c глубиной рекурсии 4:
 ```bash
-sudo ./bz_triage_nix --customdir=/home/somuser/dirs.txt --customdirdepth=4
+sudo ./bz_triage --customdir=/Users/somuser/dirs.txt --customdirdepth=4
 ```
 Пример файла dirs.txt с несколькими путями для инвентаризации:
 ```
-/home/*/Downloads/**
+/Users/*/Downloads/**
 /etc/**/*.conf
-/home/**/samp??.pdf
+/Users/**/samp??.pdf
 ```
 
 ## Использование сканера YARA
-В решении предусмотрено использование сканера YARA. Он используется в двух основных режимах: файловое сканирование и сканирование процессов.
+В решении предусмотрено использование сканера YARA. Он используется в основном режиме: файловое сканирование и сканирование директории.
 
 ### Сканирование директорий и файлов сканером YARA
 Для запуска сканирования используются ключи ```--yararules``` и ```--yaradir```.
@@ -244,11 +257,11 @@ sudo ./bz_triage_nix --customdir=/home/somuser/dirs.txt --customdirdepth=4
 
 Пример указания отдельного файла с YARA-правилами:
 ```bash
-sudo ./bz_triage_nix --yararules=./myrules.yar --yaradir=/tmp/sample.pdf
+sudo ./bz_triage --yararules=./myrules.yar --yaradir=/tmp/sample.pdf
 ```
 Пример указания пути к директории с фидами:
 ```bash
-sudo ./bz_triage_nix --yararules=./myrules/ --yaradir=/tmp/sample.pdf
+sudo ./bz_triage --yararules=./myrules/ --yaradir=/tmp/sample.pdf
 ```
 > Файлы с правилами YARA не проверяются на корректность синтаксиса. При наличии файлов с некорректным синтаксисом сканирование будет запущено, но все правила проигнорируются сканером.
 
@@ -262,12 +275,12 @@ sudo ./bz_triage_nix --yararules=./myrules/ --yaradir=/tmp/sample.pdf
 ##### Сканирование отдельного файла
 Пример сканирования отдельного файла:
 ```bash
-sudo ./bz_triage_nix --yararules=./myrules.yar --yaradir=/tmp/sample.pdf
+sudo ./bz_triage --yararules=./myrules.yar --yaradir=/tmp/sample.pdf
 ```
 ##### Сканирование директории
 Для сканирования директории в ключе ```--yaradir``` указывается полный путь к ней:
 ```bash
-sudo ./bz_triage_nix --yararules=./myrules.yar --yaradir=/tmp
+sudo ./bz_triage --yararules=./myrules.yar --yaradir=/tmp
 ```
 ##### Сканирование списка директорий
 Для сканирования списка директорий необходимо подготовить текстовый файл, содержащий этот список по принципу "одна строка — один путь", и передать его в качестве значения ключа ```--yaradir```.
@@ -275,70 +288,36 @@ sudo ./bz_triage_nix --yararules=./myrules.yar --yaradir=/tmp
 
 Пример файла с путями:
 ```
-/home/testuser/Downloads
+/Users/testtest/Downloads
 /var/spool
-/home/testuser/somefolder/sample.pdf
+/Users/testuser/Desktop/sample.pdf
 ```
 Пример вызова команды для сканирования файлов и директорий по этим путям:
 ```bash
-sudo ./bz_triage_nix --yararules=./yararules/myrules.yar --yaradir=/home/testuser/dirspaths.txt
+sudo ./bz_triage --yararules=./yararules/myrules.yar --yaradir=/Users/testuser/dirspaths.txt
 ```
 #### Указание глубины рекурсии при сканировании
 При сканировании YARA сканером указанной директории или списка директорий можно указать глубину рекурсии. Для этого используется ключ ```--yaradirdepth```:
 ```bash
-sudo ./bz_triage_nix --yararules=./yararules/myrules.yar --yaradir=/home --yaradirdepth=5 
+sudo ./bz_triage --yararules=./yararules/myrules.yar --yaradir=/Users --yaradirdepth=5 
 ```
 Значение глубины рекурсии по-умолчанию составляет 3.
 
-### Сканирование важных областей операционной системы сканером YARA
-Для сканирования важных областей операционной системы сканером YARA необходимо использовать Preset ```yarascan``` совместно с ключом ```--yararules```. Этот Preset включает в себя набор Profiles, потенциально полезных для сканирования, а именно: ```processes```, ```openfiles```, ```autoruns```, ```keydirsinfo```. Команда позволяет просканировать их по вашему набору YARA-правил.
-
-> При сканировании важных областей операционной системы сканером YARA в результатах работы отображается только информация о файлах и процессах, по которым сработало хотя бы одно указанное YARA-правило.
-
-Пример использования:
-```bash
-sudo ./bz_triage_nix -p=yarascan --yararules=./myrules.yar
-```
-### Сканирование процессов сканером YARA
-Сканер YARA позволяет проверять память и файлы запущенных процессов.
-Для этого используются ключи ```--yararules``` и один из ключей: ```--yarapid``` или ```--yarapname```.
-
-#### Использование ключа ```--yarapid```
-В ключ ```--yarapid``` через запятую передается список PID процессов, необходимых для сканирования. При необходимости просканировать все процессы в ключе передается значение 'all'.
-
-Сканирование процессов по PID:
-```bash
-sudo ./bz_triage_nix --yararules=./myrules.yar --yarapid=5514,5617
-```
-Сканирование всех процессов:
-```bash
-sudo ./bz_triage_nix --yararules=./myrules.yar --yarapid=all
-```
-#### Использование ключа ```--yarapname```
-Для сканирования процессов по имени, в ключ ```--yarapname``` передаюся имена процессов через запятую.
-Чтобы найти имя процесса по вхождению необходимо указывать символ **\*** в начале и/или в конце имени процесса.
-
-Например:
-```bash
-sudo ./bz_triage_nix --yararules=./myrules.yar --yarapname=*systemd*,dbus*
-```
 ### Совместное использование сканера YARA со сбором данных по Profiles
 Допустимо совместное использование сканера YARA со сбором данных по Profiles (Presets). В этом случае сначала будут собраны данные по указанным Profiles (Presets), а затем будет выполнено сканирование указанных файлов, каталогов или процессов сканером YARA.
 
-> Указание таких Profiles, как ```processes```, ```keydirsinfo```, ```openfiles``` совместно с указанием YARA-правил приведет как к инвентаризации указанных директорий, так и к последующему сканированию процессов/файлов по указанным Profiles сканером YARA.
+> Указание таких Profiles, как ```processes```, ```keydirsinfo```, ```openfiles``` совместно с указанием YARA-правил приведет как к инвентаризации указанных директорий, так и к последующему сканированию файлов по указанным Profiles сканером YARA.
 
 Например:
 ```bash
-sudo ./bz_triage_nix -p=all --yararules=./myrules.yar --yaradir=/home 
+sudo ./bz_triage -p=all --yararules=./myrules.yar --yaradir=/Users 
 ```
 Запуск указанной команды приведет к выполнению следующей последовательности действий:
 1. Сбор данных по всем имеющимся Profiles;
-2. Сканирование директории /home с поддиректориями до 3-го уровня (глубина установлена по-умолчанию) сканером YARA;
-3. Сканирование важных областей из Preset ```keydirsinfo``` сканером YARA;
-4. Сканирование памяти и файлов всех процессов из Preset ```processes``` сканером YARA по указанным в ключе ```--yararules``` правилам.
+2. Сканирование директории /Users с поддиректориями до 3-го уровня (глубина установлена по-умолчанию) сканером YARA.
 
 ## Сохранение результатов работы
-При работе утилиты каждое вхождение полученных данных (которое далее условно будем называть "событие") — например, запись cron, пользователь, SSH-ключ, контейнер Docker или примонтированный носитель — сохраняется в виде структуры JSON заданного формата по принципу: "одно событие — одна запись JSON", "один Profile — один файл с набором записей JSON, соответствующих событиям".
+При работе утилиты каждое вхождение полученных данных (которое далее условно будем называть "событие") — например, запись cron, пользователь, SSH-ключ, контейнер Docker — сохраняется в виде структуры JSON заданного формата по принципу: "одно событие — одна запись JSON", "один Profile — один файл с набором записей JSON, соответствующих событиям".
 Примеры JSON-файлов событий представлены в [event examples](https://github.com/bi-zone/triage/tree/main/event-examples).
 Описание модели данных событий разных типов представлено в [Wiki](https://github.com/bi-zone/triage/wiki/Описание-структуры-событий).
 Решение поддерживает несколько опций сохранения результатов:
@@ -347,7 +326,6 @@ sudo ./bz_triage_nix -p=all --yararules=./myrules.yar --yaradir=/home
 - отправка событий по сети в систему управления событиями кибербезопасности;
 - вывод событий в STDOUT.
 
-> При сохранении результатов работы BI.ZONE Triage выводится ряд служебных полей, не описанных в модели данных: Action, EventGUID, EventID, EventRuleName, EventRulesVersion, EventTime, ServiceVersion, SystemAgentID, SystemHostname, SystemOSName, SystemOSType.
 
 Рассмотрим использование каждого способа по отдельности.
 
@@ -357,7 +335,7 @@ sudo ./bz_triage_nix -p=all --yararules=./myrules.yar --yaradir=/home
 
 Например:
 ```bash
-sudo ./bz_triage_nix -p=investigation,containers -o=/home/testuser
+sudo ./bz_triage -p=investigation,containers -o=/User/triage/testtest
 ```
 
 ### Архивирование результатов
@@ -365,7 +343,7 @@ sudo ./bz_triage_nix -p=investigation,containers -o=/home/testuser
 
 Например:
 ```bash
-sudo ./bz_triage_nix -p=all -o=./outdir/ -z --zipname=results.zip --zippwd=somepassword
+sudo ./bz_triage -p=all -o=./outdir/ -z --zipname=results.zip --zippwd=somepassword
 ```
 При таких аргументах командной строки BI.ZONE Triage соберет данные по всем доступным профайлам, упакует результаты в запароленный архив **results.zip** и сохранит его в директории **outdir**.
 
@@ -375,17 +353,17 @@ sudo ./bz_triage_nix -p=all -o=./outdir/ -z --zipname=results.zip --zippwd=somep
 
 Например:
 ```bash
-sudo ./bz_triage_nix -p=investigation,containers --dsthost=10.10.10.10 --dstport=5000 --netproto=tcp
+sudo ./bz_triage -p=investigation,containers --dsthost=10.10.10.10 --dstport=5000 --netproto=tcp
 ```
 
 ### Вывод результатов в STDOUT
 Возможен вывод результатов сбора данных и сканирования сканером YARA в STDOUT. Для этого необходимо использовать ключ ```--stdout```:
 ```bash
-sudo ./bz_triage_nix -p=users --stdout
+sudo ./bz_triage -p=users --stdout
 ```
 Для того чтобы не выводились информационные сообщения, можно перенаправить их в /dev/null:
  ```bash
-sudo ./bz_triage_nix -p=users --stdout 2>/dev/null
+sudo ./bz_triage -p=users --stdout 2>/dev/null
  ```
 
 ### Приоритет вывода результатов работы
@@ -397,7 +375,7 @@ sudo ./bz_triage_nix -p=users --stdout 2>/dev/null
 
 Например, если попытаться одновременно вывести результат работы утилиты в STDOUT и отправить его по сети с помощью приведенной ниже команды, результат будет выведен только в STDOUT:
 ```bash
-sudo ./bz_triage_nix -p=all --dstaddr=10.10.10.10 --dstport=5000 --stdout
+sudo ./bz_triage -p=all --dstaddr=10.10.10.10 --dstport=5000 --stdout
 ```
 
 ## Дополнительные опции
@@ -408,27 +386,27 @@ sudo ./bz_triage_nix -p=all --dstaddr=10.10.10.10 --dstport=5000 --stdout
 
 Пример указания ограничений при YARA сканировании:
 ```bash
-sudo ./bz_triage_nix --yararules=./yararules/ --yaradir=/ --yaradirdepth=5 --limit-cpu=25 --limit-time=3600
+sudo ./bz_triage --yararules=./yararules/ --yaradir=/ --yaradirdepth=5 --limit-cpu=30 --limit-time=3600
 ```
-Здесь устанавливается ограничение на потребление CPU в 25% от общего ресурса и ограничение по времени работы в 1 час. Если сканирование не завершится к этому времени, работа BI.ZONE Triage будет прервана, результаты сканирования не сохранятся.
+Здесь устанавливается ограничение на потребление CPU в 30% от общего ресурса и ограничение по времени работы в 1 час. Если сканирование не завершится к этому времени, работа BI.ZONE Triage будет прервана, результаты сканирования не сохранятся.
 
 Пример с использованием профилей:
 ```bash
-sudo ./bz_triage_nix -p=all --limit-time=3600
+sudo ./bz_triage -p=all --limit-time=3600
 ```
 В этом случае, если сбор данных по Profiles не завершится в течение 1 часа, работа BI.ZONE Triage будет завершена. Результаты сохранятся только по тем Profiles, сбор данных по которым уже завершился.
 
 ### Указание директории для временных файлов
 BI.ZONE Triage использует временные файлы во время работы. По-умолчанию они сохраняются в директорию **/tmp**. Если необходимо использовать другую директорию, используйте ключ ```-t``` или ```--tempdir```:
 ```bash
-sudo ./bz_triage_nix -p=all -t=./tempdir/
+sudo ./bz_triage -p=all -t=./tempdir/
 ```
 > Если директории **tempdir** не существует, она будет создана. По завершению работы временные файлы будут удалены, но сама директория сохранится.
 
 ## Ограничения BI.ZONE Triage
 ### Ограничения при файловой инвентаризации
 #### Ограничение при инвентаризации важных областей операционной системы
-- в инвентаризацию попадают только файлы размером до 50Мб (файлы процессов без ограничений по размеру);
+- в инвентаризацию попадают только файлы размером до 50Мб;
 - в директориях **Downloads** и **tmp** инвентаризация ограничена по 2500 файлами;
 - используемые методы хеширования: md5 и sha256;
 - глубина рекурсии по умолчанию 3.
@@ -471,7 +449,7 @@ output {
 ```
 Пример команды запуска утилиты BI.ZONE Triage для отправки результата по сети:
 ```bash
-sudo ./bz_triage_nix -p=investigation --yararules=./rules.yar --yaradir=/tmp --dsthost=logstash.myhost.ru --dstport=5000 
+sudo ./bz_triage -p=investigation --yararules=./rules.yar --yaradir=/tmp --dsthost=logstash.myhost.ru --dstport=5000 
 ```
 В результате выполнения команды:
 - будут собраны данные, указанные в Preset ```investigation``` (все Profiles последовательно);
@@ -489,7 +467,7 @@ F529ADEA6EA3758738A33B8B40D3BBC9
 ```
 Далее выполним команду:
 ```bash
-sudo ./bz_triage_nix -p=iocsfs --stdout 2>/dev/null | grep -f ./iocs.txt
+sudo ./bz_triage -p=iocsfs --stdout 2>/dev/null | grep -f ./iocs.txt
 ```
 Таким образом, если искомые файлы найдутся, мы получим вывод записей JSON с информацией о них в STDOUT.
 
